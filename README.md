@@ -45,6 +45,12 @@ Output binary: `.pio/build/smalltv_ultra/firmware.bin`
 ./build.sh --flash 192.168.0.126
 ```
 
+### Stream Live PC Stats (Linux)
+```bash
+./pc_stats.sh 192.168.0.126 3
+```
+Reads CPU, RAM, and CPU temperature from `/proc/stat`, `/proc/meminfo`, and `/sys/class/thermal`, and pushes them to `/api/stats` every 3 seconds.
+
 You can also upload `firmware.bin` manually in a browser at `http://<device-ip>/update`.
 
 > **Tip:** To revert to the stock firmware, download the matching `.bin` from [GeekMagicClock/smalltv-ultra](https://github.com/GeekMagicClock/smalltv-ultra) and upload it via `/update`.
