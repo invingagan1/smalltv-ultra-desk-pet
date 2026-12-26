@@ -12,6 +12,10 @@ Custom open-source ESP8266 firmware for the **GeekMagic SmallTV Ultra** (240×24
 
 ![Web UI Live Preview](docs/web-ui-preview.png)
 
+| Happy | Love | Weather | Analog Clock |
+| :---: | :---: | :---: | :---: |
+| ![Happy Preview](docs/preview-happy.png) | ![Love Preview](docs/preview-love.png) | ![Weather Preview](docs/preview-weather.png) | ![Clock Preview](docs/preview-clock.png) |
+
 ## Features
 
 - **Animated Desk Pet (9 moods):** `happy`, `love`, `normal` (auto-blink & idle look), `wink`, `thinking`, `surprised`, `sleepy`, `sad`, `angry`
