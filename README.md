@@ -2,6 +2,12 @@
 
 Custom open-source ESP8266 firmware for the **GeekMagic SmallTV Ultra** (240×240 ST7789 IPS display), featuring an animated desk pet, analog/digital clocks, Pomodoro timer, live weather, PC monitor, notification banners, a live-preview web UI, and a REST API for scripts & AI agents.
 
+## Photos
+
+| Happy | Sleepy | Analog Clock |
+| :---: | :---: | :---: |
+| ![Happy](docs/pet-happy.jpg) | ![Sleepy](docs/pet-sleepy.jpg) | ![Analog Clock](docs/analog-clock.jpg) |
+
 ## Features
 
 - **Animated Desk Pet (9 moods):** `happy`, `love`, `normal` (auto-blink & idle look), `wink`, `thinking`, `surprised`, `sleepy`, `sad`, `angry`
