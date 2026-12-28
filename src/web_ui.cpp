@@ -46,7 +46,8 @@ static String moodJson() {
          ",\"pomoLabel\":\"" + safeLabel + "\"" +
          ",\"weatherTemp\":" + wt + ",\"weatherWind\":" + ww + ",\"weatherCode\":" + String(weatherCode) +
          ",\"weatherLabel\":\"" + String(weatherLabel(weatherCode)) + "\"" +
-         ",\"cpu\":" + String(statCpu) + ",\"ram\":" + String(statRam) + ",\"temp\":" + String(statTemp) + "}";
+         ",\"cpu\":" + String(statCpu) + ",\"ram\":" + String(statRam) + ",\"temp\":" + String(statTemp) +
+         ",\"bat\":" + String(statBatPct) + ",\"batHealth\":" + String(statBatHealth) + ",\"batLimit\":" + String(statBatLimit) + "}";
 }
 
 void setupWebServer() {
@@ -99,9 +100,12 @@ void setupWebServer() {
   });
 
   server.on("/api/stats", HTTP_ANY, []() {
-    if (server.hasArg("cpu"))  statCpu  = constrain(server.arg("cpu").toInt(), 0, 100);
-    if (server.hasArg("ram"))  statRam  = constrain(server.arg("ram").toInt(), 0, 100);
-    if (server.hasArg("temp")) statTemp = constrain(server.arg("temp").toInt(), 0, 120);
+    if (server.hasArg("cpu"))       statCpu       = constrain(server.arg("cpu").toInt(), 0, 100);
+    if (server.hasArg("ram"))       statRam       = constrain(server.arg("ram").toInt(), 0, 100);
+    if (server.hasArg("temp"))      statTemp      = constrain(server.arg("temp").toInt(), 0, 120);
+    if (server.hasArg("bat"))       statBatPct    = constrain(server.arg("bat").toInt(), -1, 100);
+    if (server.hasArg("batHealth")) statBatHealth = constrain(server.arg("batHealth").toInt(), -1, 100);
+    if (server.hasArg("batLimit"))  statBatLimit  = constrain(server.arg("batLimit").toInt(), -1, 100);
     if (currentMood == "stats") needsRedraw = true;
     server.send(200, "application/json", moodJson());
   });
@@ -142,7 +146,7 @@ void setupWebServer() {
       "canvas{background:#000;border:2px solid #2c3340;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5);}"
       "</style></head><body>"
       "<h1>SmallTV Desk Pet</h1>"
-      "<small>v1.0.0 &bull; http://smalltv.local/ &bull; IP: "
+      "<small>v1.1.0 &bull; http://smalltv.local/ &bull; IP: "
     );
     html += ip;
     html += F(
@@ -217,7 +221,7 @@ void setupWebServer() {
       "hd(h*30,52,5,'#fff');hd(m*6,78,3,'#e0f2fe');hd(s*6,90,2,'#ff3b30');return;}"
       "if(S.mood==='digital'){ctx.fillStyle=ec;ctx.font='bold 56px monospace';ctx.textAlign='center';ctx.fillText(p2(now.getHours())+':'+p2(now.getMinutes()),120,118);ctx.fillStyle='#9aa4b2';ctx.font='22px monospace';ctx.fillText(':'+p2(now.getSeconds()),175,152);return;}"
       "if(S.mood==='pomodoro'){const tot=S.pomoTotal||1500;ctx.strokeStyle='#222';ctx.lineWidth=6;ctx.beginPath();ctx.arc(120,120,96,0,6.28);ctx.stroke();ctx.strokeStyle=ec;ctx.beginPath();ctx.arc(120,120,96,-1.57,-1.57+(S.pomoRemain/tot)*6.28);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 38px monospace';ctx.textAlign='center';ctx.fillText(p2(Math.floor(S.pomoRemain/60))+':'+p2(S.pomoRemain%60),120,122);ctx.fillStyle=S.pomoRunning?'#0f0':'#fa0';ctx.font='bold 16px monospace';ctx.fillText((S.pomoLabel||'FOCUS').slice(0,12),120,154);return;}"
-      "if(S.mood==='stats'){ctx.fillStyle=ec;ctx.font='bold 18px monospace';ctx.textAlign='center';ctx.fillText('PC MONITOR',120,28);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='16px monospace';ctx.fillText('CPU '+S.cpu+'%',18,70);rr(18,78,204,14,5,'#222');rr(18,78,S.cpu*2.04,14,5,ec);ctx.fillText('RAM '+S.ram+'%',18,124);rr(18,132,204,14,5,'#222');rr(18,132,S.ram*2.04,14,5,'#0f0');ctx.fillText('TEMP '+S.temp+'C',18,178);rr(18,186,204,14,5,'#222');rr(18,186,Math.min(100,S.temp)*2.04,14,5,'#fa0');return;}"
+      "if(S.mood==='stats'){ctx.fillStyle=ec;ctx.font='bold 16px monospace';ctx.textAlign='center';ctx.fillText('PC MONITOR',120,22);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='14px monospace';ctx.fillText('CPU '+S.cpu+'%',16,48);rr(16,54,208,12,4,'#222');rr(16,54,S.cpu*2.08,12,4,ec);ctx.fillText('RAM '+S.ram+'%',16,90);rr(16,96,208,12,4,'#222');rr(16,96,S.ram*2.08,12,4,'#0f0');ctx.fillText('TEMP '+S.temp+'C',16,132);rr(16,138,208,12,4,'#222');rr(16,138,Math.min(100,S.temp)*2.08,12,4,'#fa0');const bp=S.bat>=0?S.bat:0;ctx.fillText('BAT '+(S.bat>=0?S.bat+'%':'--'),16,174);rr(16,180,208,10,4,'#222');if(bp>0)rr(16,180,bp*2.08,10,4,bp<=20?'#f30':'#0f0');ctx.fillStyle='#9aa4b2';ctx.textAlign='center';ctx.font='12px monospace';ctx.fillText('Health: '+(S.batHealth>=0?S.batHealth+'%':'--')+'  Limit: '+(S.batLimit>=0?S.batLimit+'%':'--'),120,210);return;}"
       "if(S.mood==='weather'){if(S.weatherCode===0){ctx.fillStyle='#fa0';ctx.beginPath();ctx.arc(120,68,22,0,6.28);ctx.fill();}else{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(104,72,16,0,6.28);ctx.arc(126,66,20,0,6.28);ctx.arc(144,74,14,0,6.28);ctx.fill();ctx.fillRect(102,74,44,14);}ctx.fillStyle=ec;ctx.font='bold 38px monospace';ctx.textAlign='center';ctx.fillText(S.weatherTemp!=null?S.weatherTemp.toFixed(1)+'C':'--.-C',120,144);ctx.fillStyle='#fff';ctx.font='bold 18px monospace';ctx.fillText(S.weatherLabel||'Unknown',120,176);if(S.weatherWind!=null){ctx.fillStyle='#9aa4b2';ctx.font='13px monospace';ctx.fillText('Wind: '+S.weatherWind+' km/h',120,198);}return;}"
       "const lx=74,rx=166,ey=104;"
       "if(S.mood==='happy'){aU(lx,ey+8,24,18,ec);aU(rx,ey+8,24,18,ec);ctx.fillStyle='#f7a';ctx.beginPath();ctx.arc(42,136,12,0,6.28);ctx.arc(198,136,12,0,6.28);ctx.fill();aD(120,140,18,10,ec);}"

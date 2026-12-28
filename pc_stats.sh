@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pushes live Linux CPU, RAM, and temperature to SmallTV Ultra Desk Pet.
+# Pushes live Linux CPU, RAM, temperature, and battery info to SmallTV Ultra Desk Pet.
 # Usage: ./pc_stats.sh [device-ip] [interval-seconds]
 
 TARGET="${1:-192.168.0.126}"
@@ -44,12 +44,45 @@ get_temp() {
   echo "$t"
 }
 
-echo "Pushing PC stats to http://${TARGET}/api/stats every ${INTERVAL}s (Ctrl+C to stop)..."
+get_battery() {
+  local bat_dir=""
+  for d in /sys/class/power_supply/BAT*; do
+    if [[ -d "$d" ]]; then
+      bat_dir="$d"
+      break
+    fi
+  done
+  if [[ -z "$bat_dir" ]]; then
+    echo "-1 -1 -1"
+    return
+  fi
+
+  local pct=-1 health=-1 limit=-1
+  [[ -r "$bat_dir/capacity" ]] && pct=$(cat "$bat_dir/capacity" 2>/dev/null || echo -1)
+  [[ -r "$bat_dir/charge_control_end_threshold" ]] && limit=$(cat "$bat_dir/charge_control_end_threshold" 2>/dev/null || echo -1)
+
+  local full=0 design=0
+  if [[ -r "$bat_dir/energy_full" && -r "$bat_dir/energy_full_design" ]]; then
+    full=$(cat "$bat_dir/energy_full" 2>/dev/null || echo 0)
+    design=$(cat "$bat_dir/energy_full_design" 2>/dev/null || echo 0)
+  elif [[ -r "$bat_dir/charge_full" && -r "$bat_dir/charge_full_design" ]]; then
+    full=$(cat "$bat_dir/charge_full" 2>/dev/null || echo 0)
+    design=$(cat "$bat_dir/charge_full_design" 2>/dev/null || echo 0)
+  fi
+  if (( design > 0 )); then
+    health=$(( full * 100 / design ))
+  fi
+
+  echo "$pct $health $limit"
+}
+
+echo "Pushing PC + battery stats to http://${TARGET}/api/stats every ${INTERVAL}s (Ctrl+C to stop)..."
 while true; do
   CPU=$(get_cpu)
   RAM=$(get_ram)
   TEMP=$(get_temp)
-  curl -sS --max-time 3 "http://${TARGET}/api/stats?cpu=${CPU}&ram=${RAM}&temp=${TEMP}" >/dev/null || true
-  printf "\rCPU: %3d%% | RAM: %3d%% | TEMP: %3dC" "$CPU" "$RAM" "$TEMP"
+  read -r BAT_PCT BAT_HEALTH BAT_LIMIT <<< "$(get_battery)"
+  curl -sS --max-time 3 "http://${TARGET}/api/stats?cpu=${CPU}&ram=${RAM}&temp=${TEMP}&bat=${BAT_PCT}&batHealth=${BAT_HEALTH}&batLimit=${BAT_LIMIT}" >/dev/null || true
+  printf "\rCPU: %3d%% | RAM: %3d%% | TEMP: %3dC | BAT: %3d%% (H:%3d%% L:%3d%%)" "$CPU" "$RAM" "$TEMP" "$BAT_PCT" "$BAT_HEALTH" "$BAT_LIMIT"
   sleep "$INTERVAL"
 done

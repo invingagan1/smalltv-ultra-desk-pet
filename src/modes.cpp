@@ -256,21 +256,48 @@ static void drawBar(int y, const char* label, int pct, uint16_t col, const char*
   tft.setCursor(165, y);
   tft.print(val);
 
-  tft.fillRoundRect(16, y + 22, 208, 16, 6, 0x2104);
+  tft.fillRoundRect(16, y + 20, 208, 12, 5, 0x2104);
   int w = constrain((pct * 208) / 100, 0, 208);
-  if (w > 0) tft.fillRoundRect(16, y + 22, w, 16, 6, col);
+  if (w > 0) tft.fillRoundRect(16, y + 20, w, 12, 5, col);
 }
 
 void drawStats() {
   tft.fillScreen(COL_BG);
   tft.setTextColor(eyeColor, COL_BG);
   tft.setTextSize(2);
-  tft.setCursor(52, 14);
+  tft.setCursor(52, 8);
   tft.print("PC MONITOR");
 
-  drawBar(54,  "CPU",  statCpu,  eyeColor,  "%");
-  drawBar(108, "RAM",  statRam,  COL_GREEN, "%");
-  drawBar(162, "TEMP", statTemp, statTemp > 75 ? COL_ANGRY : COL_AMBER, "C");
+  drawBar(34,  "CPU",  statCpu,  eyeColor,  "%");
+  drawBar(76,  "RAM",  statRam,  COL_GREEN, "%");
+  drawBar(118, "TEMP", statTemp, statTemp > 75 ? COL_ANGRY : COL_AMBER, "C");
+
+  // Battery info section (level bar + health & charge limit)
+  tft.setTextColor(ST77XX_WHITE, COL_BG);
+  tft.setTextSize(2);
+  tft.setCursor(16, 160);
+  tft.print("BAT");
+  char bval[12];
+  if (statBatPct >= 0) snprintf(bval, sizeof(bval), "%d%%", statBatPct);
+  else strcpy(bval, "--");
+  tft.setCursor(165, 160);
+  tft.print(bval);
+
+  uint16_t bcol = (statBatPct >= 0 && statBatPct <= 20) ? COL_ANGRY : COL_GREEN;
+  tft.fillRoundRect(16, 180, 208, 10, 4, 0x2104);
+  if (statBatPct > 0) {
+    int bw = constrain((statBatPct * 208) / 100, 0, 208);
+    tft.fillRoundRect(16, 180, bw, 10, 4, bcol);
+  }
+
+  char hbuf[32];
+  String hs = (statBatHealth >= 0) ? (String(statBatHealth) + "%") : "--";
+  String ls = (statBatLimit >= 0)  ? (String(statBatLimit) + "%")  : "--";
+  snprintf(hbuf, sizeof(hbuf), "Health: %s  Limit: %s", hs.c_str(), ls.c_str());
+  tft.setTextColor(COL_DATE, COL_BG);
+  tft.setTextSize(1);
+  tft.setCursor((240 - (int)strlen(hbuf) * 6) / 2, 198);
+  tft.print(hbuf);
 
   drawDateTimeBar();
   needsRedraw = false;

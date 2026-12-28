@@ -40,6 +40,9 @@ unsigned long pomoLastTickMs = 0;
 int statCpu = 0;
 int statRam = 0;
 int statTemp = 0;
+int statBatPct = -1;
+int statBatHealth = -1;
+int statBatLimit = -1;
 
 float weatherTemp = NAN;
 float weatherWind = NAN;

@@ -83,6 +83,9 @@ extern unsigned long pomoLastTickMs;
 extern int statCpu;
 extern int statRam;
 extern int statTemp;
+extern int statBatPct;
+extern int statBatHealth;
+extern int statBatLimit;
 
 // Weather state
 extern float weatherTemp;
